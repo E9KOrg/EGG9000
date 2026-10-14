@@ -53,7 +53,7 @@
     <PackageReference Include="AspNet.Security.OAuth.Discord" Version="11.0.1" />
     <PackageReference Include="Bugsnag.AspNet.Core" Version="4.1.1" />
     <PackageReference Include="Docker.DotNet" Version="3.125.15" />
-    <PackageReference Include="EggSharp.GameData.Assets" Version="13.0.0" />
+    <PackageReference Include="EggSharp.GameData.Assets" Version="18.0.0" />
     <PackageReference Include="Humanizer" Version="3.0.10" />
     <PackageReference Include="MessagePack" Version="3.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="11.0.1" />
