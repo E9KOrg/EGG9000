@@ -50,44 +50,46 @@ namespace EGG9000.Common.Helpers {
                 }
             }
 
-            var db = provider.CreateScope().ServiceProvider.GetRequiredService<ApplicationDbContext>();
-
             var secondsRemaining = Math.Max(contract.Details.LengthSeconds, TimeSpan.FromDays(1.6).TotalSeconds);
             var coopEnds = DateTimeOffset.UtcNow.AddSeconds(secondsRemaining);
 
-            var coop = new Coop {
-                ContractID = contract.ID,
-                Created = DateTimeOffset.UtcNow,
-                GuildId = guild.Id,
-                Name = await CoopNames.GenerateUnusedAsync(db, contract.ID, accounts, dbGuild),
-                MaxUsers = contract.MaxUsers,
-                Status = CoopStatus.WaitingOnCreation,
-                League = (uint)grade,
-                AnyLeague = allowAllGrades,
-                CoopEnds = coopEnds,
-                CreatorID = creatorId,
-                Group = Group
-            };
+            return await CoopNames.RetryOnNameConflictAsync(async () => {
+                using var scope = provider.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            db.Coops.Add(coop);
+                var coop = new Coop {
+                    ContractID = contract.ID,
+                    Created = DateTimeOffset.UtcNow,
+                    GuildId = guild.Id,
+                    Name = await CoopNames.ReserveUnusedAsync(db, contract.ID, accounts, dbGuild),
+                    MaxUsers = contract.MaxUsers,
+                    Status = CoopStatus.WaitingOnCreation,
+                    League = (uint)grade,
+                    AnyLeague = allowAllGrades,
+                    CoopEnds = coopEnds,
+                    CreatorID = creatorId,
+                    Group = Group
+                };
 
-            foreach(var user in accounts) {
-                db.UserCoopXrefs.Add(new UserCoopXref {
-                    AddedToChannel = false,
-                    CreatedOn = DateTimeOffset.UtcNow,
-                    CoopId = coop.Id,
-                    JoinedCoop = false,
-                    WaitingOnStarter = false,
-                    UserId = user.User.Id,
-                    EggIncId = user.Account.Id,
-                    WasAssigned = true,
-                    Group = user.Group
-                });
-            }
+                db.Coops.Add(coop);
 
+                foreach(var user in accounts) {
+                    db.UserCoopXrefs.Add(new UserCoopXref {
+                        AddedToChannel = false,
+                        CreatedOn = DateTimeOffset.UtcNow,
+                        CoopId = coop.Id,
+                        JoinedCoop = false,
+                        WaitingOnStarter = false,
+                        UserId = user.User.Id,
+                        EggIncId = user.Account.Id,
+                        WasAssigned = true,
+                        Group = user.Group
+                    });
+                }
 
-            await db.SaveChangesAsync();
-            return coop;
+                await db.SaveChangesAsync();
+                return coop;
+            });
         }
 
 
