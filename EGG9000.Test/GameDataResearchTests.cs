@@ -5,6 +5,7 @@ using System.Linq;
 
 namespace EGG9000.Test {
     [TestClass]
+    [TestCategory("Unit")]
     public class GameDataResearchTests {
         private static readonly (string Id, int Levels, decimal Increase)[] Epic = [
             ("epic_internal_incubators", 20, 0.05M),

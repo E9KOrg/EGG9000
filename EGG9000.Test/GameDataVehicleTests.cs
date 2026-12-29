@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace EGG9000.Test {
     [TestClass]
+    [TestCategory("Unit")]
     public class GameDataVehicleTests {
         private static readonly Dictionary<uint, uint> Expected = new() {
             [0] = 5000,

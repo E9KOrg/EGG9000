@@ -5,6 +5,7 @@ using EggSharp.GameData;
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace EGG9000.Common.Helpers {
@@ -282,7 +283,7 @@ namespace EGG9000.Common.Helpers {
                 id = id,
                 Name = effect.TryMeta("name", out var name) ? (string)name : id,
                 Levels = effect.MaxLevel ?? 0,
-                Increase = (decimal)magnitude,
+                Increase = decimal.Parse(magnitude.ToString("G15", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture),
                 Type = type,
                 Epic = epic
             };

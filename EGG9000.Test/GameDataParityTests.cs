@@ -146,7 +146,7 @@ namespace EGG9000.Test {
             foreach(var r in rows) {
                 var id = r[0].GetString()!;
                 var levels = ResearchListLevelChanges.GetValueOrDefault(id, r[2].GetInt32());
-                var increase = ResearchListIncreaseChanges.GetValueOrDefault(id, (decimal)r[3].GetDouble());
+                var increase = ResearchListIncreaseChanges.GetValueOrDefault(id, r[3].GetDecimal());
                 var item = all.SingleOrDefault(x => x.id == id);
                 if(item is null) {
                     mismatches.Add($"{id}: missing");

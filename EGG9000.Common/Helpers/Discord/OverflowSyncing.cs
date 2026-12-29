@@ -35,12 +35,17 @@ namespace EGG9000.Common.Helpers.Discord {
                 if(cancellationToken.IsCancellationRequested)
                     break;
 
-                await SyncRolesToOverflowServerAsync(overflowServer, rolesToSync, logger, cancellationToken);
-                await SyncRoleMembershipsAsync(mainServer, overflowServer, rolesToSync, logger, cancellationToken);
+                var syncedRoles = await SyncRolesToOverflowServerAsync(overflowServer, rolesToSync, logger, cancellationToken);
+                try {
+                    await SyncRoleMembershipsAsync(mainServer, overflowServer, syncedRoles, logger, cancellationToken);
+                } catch(Exception ex) {
+                    logger?.LogError(ex, "Error syncing role memberships to {ServerName}", overflowServer.Name);
+                }
             }
         }
 
-        private static async Task SyncRolesToOverflowServerAsync(SocketGuild overflowServer, IEnumerable<SocketRole> rolesToSync, ILogger logger, CancellationToken cancellationToken) {
+        private static async Task<List<SocketRole>> SyncRolesToOverflowServerAsync(SocketGuild overflowServer, IEnumerable<SocketRole> rolesToSync, ILogger logger, CancellationToken cancellationToken) {
+            var syncedRoles = new List<SocketRole>();
             foreach(var role in rolesToSync.OrderByDescending(x => x.Position)) {
                 if(cancellationToken.IsCancellationRequested)
                     break;
@@ -50,18 +55,24 @@ namespace EGG9000.Common.Helpers.Discord {
                     ? role.Colors
                     : RoleColors.Solid(role.Colors.PrimaryColor);
 
-                if(overflowRole is null) {
-                    await overflowServer.CreateRoleAsync(role.Name, permissions: role.Permissions, color: syncColors);
-                    logger?.LogInformation("Created role {RoleName} in {ServerName}", role.Name, overflowServer.Name);
-                } else if(!role.Permissions.Equals(overflowRole.Permissions) || overflowRole.Colors.PrimaryColor != role.Colors.PrimaryColor) {
-                    await overflowRole.ModifyAsync(x => {
-                        x.Name = role.Name;
-                        x.Colors = syncColors;
-                        x.Permissions = role.Permissions;
-                    });
-                    logger?.LogInformation("Updated role {RoleName} in {ServerName}", role.Name, overflowServer.Name);
+                try {
+                    if(overflowRole is null) {
+                        await overflowServer.CreateRoleAsync(role.Name, permissions: role.Permissions, color: syncColors);
+                        logger?.LogInformation("Created role {RoleName} in {ServerName}", role.Name, overflowServer.Name);
+                    } else if(!role.Permissions.Equals(overflowRole.Permissions) || overflowRole.Colors.PrimaryColor != role.Colors.PrimaryColor) {
+                        await overflowRole.ModifyAsync(x => {
+                            x.Name = role.Name;
+                            x.Colors = syncColors;
+                            x.Permissions = role.Permissions;
+                        });
+                        logger?.LogInformation("Updated role {RoleName} in {ServerName}", role.Name, overflowServer.Name);
+                    }
+                    syncedRoles.Add(role);
+                } catch(Exception ex) {
+                    logger?.LogWarning(ex, "Failed to sync role {RoleName} to {ServerName}", role.Name, overflowServer.Name);
                 }
             }
+            return syncedRoles;
         }
 
         private static async Task SyncRoleMembershipsAsync(SocketGuild mainServer, SocketGuild overflowServer, IEnumerable<SocketRole> rolesToSync, ILogger logger, CancellationToken cancellationToken) {

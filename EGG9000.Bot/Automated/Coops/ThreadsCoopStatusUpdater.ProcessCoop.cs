@@ -15,6 +15,7 @@ using Humanizer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Polly.Timeout;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -93,7 +94,7 @@ namespace EGG9000.Bot.Automated.Coops {
             ctx.StatusResponse = new StatusResponse();
             try {
                 ctx.StatusResponse = await GetStatus(ctx.Coop, ctx.CoopThread, ctx.Cancellation);
-            } catch(TaskCanceledException) {
+            } catch(Exception ex) when(ex is TaskCanceledException or TimeoutRejectedException) {
                 _logger.LogWarning("Timeout getting status for {coopName}", ctx.Coop.Name);
                 return false;
             }
