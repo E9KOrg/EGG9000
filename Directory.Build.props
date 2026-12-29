@@ -6,4 +6,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
   </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'EGG9000.Analyzers' and '$(MSBuildProjectName)' != 'EGG9000.Analyzers.Test'">
+    <Using Include="EggSharp.Core" />
+    <Using Include="EggSharp.Storage" />
+  </ItemGroup>
 </Project>
