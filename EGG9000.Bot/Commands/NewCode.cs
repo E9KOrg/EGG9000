@@ -16,9 +16,13 @@ namespace EGG9000.Bot.Commands {
         [StaffOnly(StaffTier.CluckingCoordinator)]
         public async Task NewCoopCode() {
             await Context.Interaction.DeferAsync();
-            var code = await CoopNames.GenerateUnusedAsync(Db, null);
-            Db.Coops.Add(new Coop { Name = code, Created = DateTimeOffset.UtcNow, GuildId = Context.Interaction.GuildId.Value });
-            await Db.SaveChangesAsync();
+            var code = await CoopNames.RetryOnNameConflictAsync(async () => {
+                Db.ChangeTracker.Clear();
+                var name = await CoopNames.ReserveUnusedAsync(Db, null);
+                Db.Coops.Add(new Coop { Name = name, Created = DateTimeOffset.UtcNow, GuildId = Context.Interaction.GuildId.Value });
+                await Db.SaveChangesAsync();
+                return name;
+            });
             await Context.Interaction.ModifyOriginalResponseAsync(x => x.Content = code);
         }
 
