@@ -370,7 +370,7 @@ namespace EGG9000.Bot.Commands {
 
         public static MessageComponent RewardsComponents(DBUser dbuser, EggIncAccount account, int index) {
             account.Assignment.RewardFilter ??= [];
-            var content = "If you only want to do contracts with certain rewards, please select those rewards below. You won't be automatically added to any contract that doesn't contain those rewards. If you select Clear Filter it'll set you to do all contracts regardless of rewards.";
+            var content = "If you only want to do contracts with certain rewards, please select those rewards below. You won't be automatically added to any contract that doesn't contain those rewards. If you select Clear Filter it'll set you to do all contracts regardless of rewards.\n\n**Note:** your Seasonal Contract setting takes precedence for seasonal contracts.";
 
             var select = new SelectMenuBuilder()
                 .WithCustomId($"MCSRewardsSet:{index},{dbuser.DiscordId}")
