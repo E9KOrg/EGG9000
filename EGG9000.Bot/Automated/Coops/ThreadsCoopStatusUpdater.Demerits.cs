@@ -122,8 +122,9 @@ namespace EGG9000.Bot.Automated.Coops {
 
                 var hoursToKick = CoopTimingHelper.GetHoursToKick(dbGuild, coop.Contract.cc_only);
                 if(userFarmDetail.Xref.CreatedOn > DateTimeOffset.UtcNow.AddHours(-hoursToKick)) {
-                    SoftRemoveFromCoop(userFarmDetail.Xref, coop);
+                    _db.UserCoopXrefs.Remove(userFarmDetail.Xref);
                     await _db.SaveChangesAsyncRetry(cancellationToken: CancellationToken.None, logger: _logger);
+                    _provider.GetService<CoopAssignmentLookup>()?.Remove(userFarmDetail.Xref.UserId, coop.ContractID);
                     _queue.EnqueueLow(() => coopChannel.SendMessageAsync($"Removed {userFarmDetail.DiscordUser?.GetCleanName() ?? user.DiscordUsername} without a demerit since they were added less than {hoursToKick} hours before the co-op finished."));
                     continue;
                 }

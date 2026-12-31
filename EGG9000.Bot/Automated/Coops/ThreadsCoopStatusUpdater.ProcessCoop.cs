@@ -549,7 +549,7 @@ namespace EGG9000.Bot.Automated.Coops {
                             if(user is not null && userFarmDetails.Xref.CreatedOn < DateTimeOffset.UtcNow.AddHours(-hoursToKick) && !userFarmDetails.Xref.NoDemerit) {
                                 var accountName = user.EggIncAccounts.Count > 1 ? $" ({user.EggIncAccounts.Where(a => a.Id == userFarmDetails.Xref.EggIncId).FirstOrDefault()?.Backup?.UserName})" : "";
                                 var kickReason = discordUser != null
-                                    ? $"Failed to join {ctx.Coop.Contract.Name} within {hoursToKick} hours{accountName}, you have been removed from the co-op and your space might be filled."
+                                    ? $"Failed to join {ctx.Coop.Contract.Name} within {hoursToKick} hours{accountName}, you have been unassigned from the co-op and your space might be filled."
                                     : $"Left the server without joining {ctx.Coop.Contract.Name} within {hoursToKick} hours{accountName}, removed from the co-op to free the space.";
                                 await AddDemeritAndRemoveFromCoop(kickReason, user, ctx.Db, userFarmDetails.Xref, discordUser, ctx.CoopThread, ctx.DbGuild, ctx.Coop, false);
                             }
